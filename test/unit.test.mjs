@@ -228,6 +228,9 @@ test('prompt: the streamlined description keeps every ordinary calling contract'
   assert.match(DESCRIPTION, /bundled Windows-native builds/)
   assert.match(DESCRIPTION, /exit code: N/)
   assert.match(DESCRIPTION, /description` before `command/)
+  assert.match(DESCRIPTION, /\/tmp` is shell-only/)
+  assert.match(DESCRIPTION, /cygpath -w \/tmp/)
+  assert.doesNotMatch(DESCRIPTION, /U\+F03A|mkdir -p/)
   assert.match(PROMPT_SECTION, /read, grep, glob and edit/)
 })
 
@@ -244,6 +247,8 @@ test('prompt: deep toolchain details live in the bundled skill, not the prompt',
   assert.match(content, /bsdtar/)
   assert.match(content, /force-killed/)
   assert.match(content, /native children receive/)
+  assert.match(content, /cygpath -w/)
+  assert.match(content, /<current drive>:\\tmp/)
 })
 
 test('unavailable texts never advertise the preference', () => {

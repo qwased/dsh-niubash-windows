@@ -43,7 +43,7 @@ for PowerShell-specific work.
 | Component | Version |
 |---|---|
 | DeepSeek Harness | 0.1.0-rc.2 … <0.3.0 (verified on 0.2.2-rc.5, desktop profile) |
-| Niubash | 1.5.0 or later (`niu.exe`, MIT, <https://unixwin.dev>); baseline tested on 1.5.1 (rubash `649b3be39b76`, WinuxCmd 1.2.2) |
+| Niubash | 1.5.4 or later (`niu.exe`, MIT, <https://unixwin.dev>); baseline tested on 1.5.4 (rubash `fc036484868d`, WinuxCmd 1.2.4) |
 | OS | Windows (verified on Windows 11; other builds untested) |
 
 ## Install
@@ -132,8 +132,9 @@ timeout promotion, spill paths) and PTC `run_code` bridge rules (lossless-JSON
 arguments and return values). Since 0.3.1 the skill also owns the facts the
 streamlined tool description and prompt section leave out: the bundled
 toolbelt mapping, the path input/output tables, force-kill settlement, sandbox
-denial/escalation error codes and evidence rules. `references/` are verbatim
-upstream Niubash snapshots with SHA256 provenance in `ATTRIBUTION.md`. A
+denial/escalation error codes and evidence rules. `references/` holds upstream
+Niubash snapshots with SHA256 provenance in `ATTRIBUTION.md`; `paths.md` carries
+a locally marked DSH `/tmp` amendment. A
 user-level `~/.dsh/skills/niubash` (rank 400) or project skill overrides the
 bundled copy; set `registerSkill: false` to opt out entirely.
 
@@ -143,6 +144,14 @@ bundled copy; set `registerSkill: false` to opt out entirely.
   and reports `partial` enforcement; `additionalWritableRoots` apply to file
   tools, not to processes. `danger-full-access` sessions run unconfined by
   design.
+- `/tmp` is a shell-side dialect: native Python/Node code, config strings and
+  DSH read/grep/glob/edit resolve `/tmp/...` to `<current drive>:\tmp`. Use
+  `cygpath -w /tmp/...` or `$TEMP` for a path that crosses a process/tool
+  boundary. Under `workspace-write`, `$TMP`/`$TEMP` are a private `dsh-*`
+  directory for the session.
+- The by-name `mkdir` builtin does not split `\` for `-p` parent creation:
+  `mkdir -p 'D:\a\b\c'` fails with ENOENT when `a` is missing; use
+  `mkdir -p 'D:/a/b/c'`, `install -d`, or the explicit `mkdir.exe`.
 - No PTY emulation; interactive fullscreen programs are out of scope.
 - `niu -c` loads no rc and no plugins; use `NIU_ENV=<file>` when a command
   needs an initialization file.
@@ -176,7 +185,7 @@ lib/render.js     model-facing result text (pwsh marker parity)
 lib/util.js       pure helpers: workdir, env layering, startup-error guidance
 lib/tool.js       defineTool + ctx.jobs adaptation (background, promotion)
 lib/skill.js      bundled skill provider (frontmatter parse, list/get)
-skill/            SKILL.md + verbatim upstream references (troubleshooting)
+skill/            SKILL.md + upstream references (paths.md locally amended for /tmp)
 test/             unit tests and the opt-in smoke test
 docs/DETAIL.md    plugin detail page
 ```
@@ -187,5 +196,6 @@ MIT — see [LICENSE](LICENSE). Ported from
 [pi-niubash-windows](https://github.com/qwased/pi-niubash-windows) (MIT,
 Copyright (c) 2026 qwased); the execution/job/marker contracts follow
 DeepSeek Harness's `dsh-tool-pwsh` (MIT). The bundled skill adapts the
-pi-niubash-windows skill (same upstream); `skill/references/` keeps verbatim
-Niubash documentation snapshots under their upstream MIT license.
+pi-niubash-windows skill (same upstream); `skill/references/` keeps upstream
+Niubash documentation snapshots (paths.md locally amended for the DSH `/tmp`
+boundary) under their upstream MIT license.

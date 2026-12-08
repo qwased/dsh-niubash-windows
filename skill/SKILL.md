@@ -1,6 +1,6 @@
 ---
 name: niubash
-description: Troubleshooting and deep contract for the Niubash shell behind DSH's niubash tool on Windows. Load when paths look wrong (pwd prints /c/... while a native child receives C:\...), a command is missing or resolves to a surprising build, a niu prompt/alias/plugin does not load, wpm install or link repair is needed, the niu debugger/DAP/base64 handoff is involved, a PTC run_code call fails on argument serialization, or documented engine behaviour differs from bash. Also load for sandbox denial / escalation error codes / write permission failures / SetNamedSecurityInfoW Win32 5, and for the exact toolbelt, path, force-kill and evidence rules this tool intentionally keeps out of its description. Do not load for ordinary command execution — the tool description owns calling conventions, truncation, exit codes, timeouts and the shell choice. 中文触发：路径不对 / 命令找不到或版本奇怪 / wpm 安装或链接修复 / niu 调试器 / 引擎行为与 bash 不一致 / PTC 参数序列化报错 / 沙盒拒绝 / 升级报错 / 写权限失败.
+description: Troubleshooting and deep contract for the Niubash shell behind DSH's niubash tool on Windows. Load when paths look wrong (pwd prints /c/... while a native child receives C:\..., or /tmp works in the shell but not in native code or DSH file tools), a command is missing or resolves to a surprising build, a niu prompt/alias/plugin does not load, wpm install or link repair is needed, the niu debugger/DAP/base64 handoff is involved, a PTC run_code call fails on argument serialization, or documented engine behaviour differs from bash. Also load for sandbox denial / escalation error codes / write permission failures / SetNamedSecurityInfoW Win32 5, and for the exact toolbelt, path, force-kill and evidence rules this tool intentionally keeps out of its description. Do not load for ordinary command execution — the tool description owns calling conventions, truncation, exit codes, timeouts and the shell choice. 中文触发：路径不对（含 /tmp 与原生代码或文件工具不一致）/ 命令找不到或版本奇怪 / wpm 安装或链接修复 / niu 调试器 / 引擎行为与 bash 不一致 / PTC 参数序列化报错 / 沙盒拒绝 / 升级报错 / 写权限失败.
 license: MIT
 metadata:
   upstream: https://unixwin.dev
@@ -23,7 +23,8 @@ deliberately owned by this skill, so do not re-derive it from the description.
 |---|---|
 | Shell identity | native Windows bash-compatible shell (`niu -c`); no WSL, no MSYS, no Cygwin, and no PTY |
 | Toolbelt resolution | `git` → `niugit`, `rg` → bundled ripgrep, `ls`/`find`/`grep`/`awk`/`sed` → WinuxCmd, `tar` → Windows `bsdtar`; call the full executable path when the stock Windows tool is required |
-| Path inputs | `C:/...` always works; `/d/...` and bare `D:` reach drive roots; `/tmp` is the real Windows temp directory; `~` is `USERPROFILE` |
+| Path inputs | `C:/...` always works; `/d/...` and bare `D:` reach drive roots; `~` is `USERPROFILE` |
+| `/tmp` boundary | shell path positions and recognized argv operands only: the process temp directory (`TMPDIR`, else `%TEMP%`). A `/tmp/...` string inside native code/config or passed to read/grep/glob/edit resolves to `<current drive>:\tmp`; use `cygpath -w /tmp/...` or `$TEMP` for a native path |
 | Path outputs | `pwd`/`$PWD` print the `/c/...` dialect while native children receive `C:\...`; never compare a path with the command input string (full table in `references/paths.md`) |
 | Exits and killing | a non-zero exit is a result, not a tool error; a force-killed command on Windows settles as `[exit code: 1]` with no signal marker, so it means an interruption rather than a command failure |
 
@@ -58,7 +59,14 @@ comparisons:
 | `pwd` / `$PWD` prints `/c/Users/...` | POSIX-style spelling inside the shell | `pwd; /usr/bin/pwd` |
 | a native child receives `C:\Users\...` | translation happens at the process boundary | `cmd /c cd` |
 | `printf '%s\n' /tmp/x` prints `/tmp/x` | literal data is never rewritten | `test -d /tmp && echo real-tmp` |
+| `read`/`grep`/`glob` on `/tmp/x` says not found, or Python/Node `open('/tmp/x')` reads/writes `<current drive>:\tmp` | `/tmp` is a shell-only dialect; only shell path positions and recognized argv operands are translated — file tools and native code see a literal path | `cygpath -w /tmp/x`; `python -c "import os; print(os.path.abspath('/tmp'))"` |
 | `ssh`/`wsl` receive the spelling verbatim | namespace bridges opt out | `command -v ssh` |
+
+To hand a temp path to native code, a config value, or a DSH file tool,
+materialize the native spelling first: `cygpath -w /tmp/...` (or `$TEMP`). In
+native code prefer `tempfile.gettempdir()` (Python) or `os.tmpdir()` (Node),
+which follow the Windows temp environment. The read/grep/glob/edit tools resolve
+`/tmp` against the current drive root, not the shell's temp directory.
 
 Never compare a path to the command input string; resolve both sides
 (`test -f C:/...`, `realpath`, or compare `pwd` after `cd`). A path that misbehaves
@@ -110,7 +118,9 @@ the first-party wording applies. What each mode means:
 
 - `read-only` denies writes, including the workspace and temp directories.
 - `workspace-write` allows the workspace root and the verified platform temp
-  areas.
+  areas; the process gets a private `<ambient temp>\dsh-*` temp directory and
+  `TMP`/`TEMP`/`TMPDIR` point there, so shell `/tmp` is not the ambient user
+  temp.
 - `danger-full-access` runs unconfined; Windows confinement restricts writes only.
 - A sandbox denial is a policy result, not a command failure to work around.
 - Escalation is one-shot and does not change the session's standing mode.
@@ -205,19 +215,27 @@ concluding anything:
   upstream skill's "MSYS_NT/MINGW64_NT means the host fell back to Git Bash"
   rule (niubash#1031) self-reports here. Test identity instead:
   `[ -n "$NIU_SHELL" ] && "$NIU_SHELL" --version` (verified 2026-11-23 on 1.5.1).
-- WinuxCmd 1.2.2 (shipped with Niubash 1.5.1) leaves a stray `<drive-letter>`+U+F03A
-  directory in the CWD on every `mkdir -p` whose operand is a drive-letter absolute
-  path. `/d/x`, `D:/x` and `C:/x` all hit it whatever drive the CWD is on, and even a
-  nonexistent drive (`Z:/x`) leaves `Z`+U+F03A behind after the ENOENT. The target is
-  still created, so the junk directory is the only symptom; a same-drive native-argv
-  `mkdir.exe -p 'D:/a/b'` is worse - it lands the tree relative to the CWD and creates
-  nothing at the absolute path (rc 0). Upstream: winuxcmd#1870, niubash#1101.
-  Workarounds verified on this pin: `install -d <path>` (clean for `/d/...`, `D:/...`,
-  `D:\...` and `C:/...`), a relative path after `cd`, or `cmd.exe /c mkdir "<path>"`.
-  Spot it with `ls -b` (`D\357\200\272`); `find -name "D"` and `rm -rf ./D` cannot match
-  it - clean up by code point from pwsh: `Get-ChildItem -Force | Where-Object {
-  $_.Name -match '[\uE000-\uF8FF]' } | Remove-Item -Recurse -Force`. Never assume the
-  letter is `D`.
+- WinuxCmd 1.2.2 (shipped with Niubash 1.5.1) had a `mkdir -p` defect: a
+  drive-letter absolute operand left a stray `<drive-letter>`+U+F03A directory
+  in the CWD (`/d/x`, `D:/x` and `C:/x` on any drive; even a nonexistent
+  `Z:/x` left `Z`+U+F03A after the ENOENT), and same-drive native
+  `mkdir.exe -p 'D:/a/b'` could land the tree relative to the CWD with rc 0.
+  Fixed in WinuxCmd 1.2.4 / Niubash 1.5.4, verified 2026-12-09: the six
+  `/x` / `X:/` drive shapes through niu create the target and leave no CWD
+  entry, and the native `mkdir.exe` D1/D2 repros (including `X:\`) pass.
+  Keep the `install -d` and code-point cleanup
+  notes below only for older pins. Upstream: winuxcmd#1870, niubash#1101.
+  For older pins, `install -d <path>` (clean for `/d/...`, `D:/...`, `D:\...`
+  and `C:/...`), a relative path after `cd`, or `cmd.exe /c mkdir "<path>"`
+  were the verified workarounds; spot the artifact with `ls -b`
+  (`D\357\200\272`) and clean it by code point from pwsh:
+  `Get-ChildItem -Force | Where-Object { $_.Name -match '[\uE000-\uF8FF]' } |
+  Remove-Item -Recurse -Force`. Never assume the letter is `D`.
+- niu's built-in `mkdir` (the by-name command, not `mkdir.exe`) does not split
+  `\` for `-p` parent creation: `mkdir -p 'D:\a\b\c'` fails with ENOENT when
+  `a` is missing, while `env mkdir` / `mkdir.exe` succeeds. Use
+  `mkdir -p 'D:/a/b/c'`, `install -d`, or the explicit exe when the path uses
+  backslashes.
 
 ## Symptom → verify → reference
 
@@ -227,7 +245,7 @@ For file inspection prefer DSH's read/grep/glob tools over shell `cat`/`find`.
 | Symptom | Live check | Deep reference |
 |---|---|---|
 | command missing, old, or a surprising build | `command -v <tool>; type -a <tool>` | `references/quickref.md` |
-| `command -v sed` prints a bare `sed` instead of a path | `type -a sed` — on older builds this was the shell's WinuxCmd emulation, not a resolution failure; on 1.5.1 / WinuxCmd 1.2.2 it already prints the full path | `references/quickref.md` |
+| `command -v sed` prints a bare `sed` instead of a path | `type -a sed` — on older builds this was the shell's WinuxCmd emulation, not a resolution failure; on 1.5.4 / WinuxCmd 1.2.4 it already prints the full path | `references/quickref.md` |
 | install or links look broken | `"$NIU_SHELL" doctor; wpm links list` | `references/wpm.md` |
 | prompt or alias missing | `echo "$PS1"; type -a <alias>` | `references/prompt-plugins.md` |
 | plugin manifest / generated loader | `ls ~/.niubash/generated; niu plugin --help` | `references/prompt-plugins.md` |
@@ -246,9 +264,10 @@ unnecessary. `unset NAME` on an inherited variable removes it for later children
 
 ## Provenance and updates
 
-`references/` holds verbatim upstream snapshots (via the pi-niubash-windows
-skill) plus `ATTRIBUTION.md` with the source URL, capture date, per-file SHA256
-and the upstream MIT license. The DSH result-contract and PTC sections above
+`references/` holds the upstream snapshots (via the pi-niubash-windows skill)
+plus `ATTRIBUTION.md` with the source URL, capture date, per-file SHA256 and the
+upstream MIT license; `paths.md` is locally amended where marked for the DSH
+`/tmp` boundary. The DSH result-contract and PTC sections above
 replace the Pi codemode contract of the original skill; do not reintroduce
 Pi-only payload shapes (`output`/`exit_code`/`wall_time_seconds`). When updating
 Niubash, diff the new bundle against `references/` and refresh both. If a

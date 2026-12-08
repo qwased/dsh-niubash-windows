@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.3
+
+- Remove the `mkdir -p` drive-absolute prohibition from the tool description:
+  Niubash 1.5.4 / WinuxCmd 1.2.4 includes the fix from WinuxCmd #1875
+  (#1870). The six `/x` / `X:/` drive shapes through niu, and the native
+  `mkdir.exe` D1/D2 repros (`X:/` and `X:\`), create targets correctly with no
+  `<letter>`+U+F03A CWD entry, including a nonexistent `Z:/...` (rc 1, no
+  artifact) and `mkdir -p /d` (no-op).
+- Document the `/tmp` boundary: it is a shell path dialect, not an OS-wide
+  alias. Native Python/Node code, config strings and DSH read/grep/glob/edit
+  resolve `/tmp/...` to `<current drive>:\tmp`; `cygpath -w /tmp/...` or
+  `$TEMP` yields a native path. Under `workspace-write`, `$TMP`/`$TEMP` are a
+  private `dsh-*` directory for the session. This removes the observed
+  wasted-step failure mode where a temp file created in the shell could not be
+  found by a file tool or native program.
+- Raise the documented Niubash baseline to 1.5.4 (rubash `fc036484868d`,
+  WinuxCmd 1.2.4); older 1.5.0/1.5.1 pins still carry the old `mkdir -p`
+  defect.
+- No command execution, sandbox classification, escalation, result-schema or
+  job semantics change: prompt text, skill/docs, package version and test
+  assertions are the only edits.
+
 ## 0.3.2
 
 - Document the WinuxCmd 1.2.2 `mkdir -p` defect that leaves a stray

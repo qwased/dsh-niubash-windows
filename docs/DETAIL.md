@@ -51,6 +51,11 @@ override: `DSH_NIUBASH_PATH` (absolute path to `niu.exe`).
   sandbox runner prefix sharing the same Windows ~32K command-line budget.
 - Inside the shell, `git`/`rg` and the Unix toolbelt are Niubash's bundled
   builds; use full executable paths for stock Windows tools.
+- `/tmp` is shell-only: native code and DSH file tools resolve `/tmp/...` to
+  `<current drive>:\tmp`; bridge with `cygpath -w /tmp/...` or `$TEMP`.
+  `workspace-write` redirects `$TMP`/`$TEMP` to a private `dsh-*` directory.
+- The by-name `mkdir` builtin does not split `\` for `-p` parent creation;
+  use `mkdir -p 'D:/a/b/c'`, `install -d`, or the explicit `mkdir.exe`.
 
-Verified against Niubash 1.5.1 (rubash `649b3be39b76`, WinuxCmd 1.2.2) on DSH
+Verified against Niubash 1.5.4 (rubash `fc036484868d`, WinuxCmd 1.2.4) on DSH
 0.2.2-rc.5.

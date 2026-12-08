@@ -1,5 +1,8 @@
 # Path contract
 
+> Local DSH amendment (2026-12-09): the `/tmp` rows and bullets below distinguish
+> shell path translation from native code/data. The rest follows the upstream snapshot.
+
 Niubash's path model in one sentence: **the Windows-native path is the
 first-class internal representation; POSIX- and WSL-style spellings are
 input dialects.** At the process boundary the executor applies one
@@ -17,7 +20,7 @@ so there is nothing that can mis-convert data — and no opt-out switch.
 | `/c/Users/me` | POSIX display dialect | `C:\Users\me` |
 | `/mnt/c/Users/me` | WSL dialect | `C:\Users\me` |
 | `/usr/bin`, `/bin`, `/etc/...`, `/var/...` | install-tree dialect | real dirs in the WinuxCmd installation root |
-| `/tmp/x`, `/var/tmp/x` | per-user temp namespace | the real Windows temp dir (`TMPDIR`, else `%TEMP%`); `/var/tmp` → `<temp>/var/tmp` |
+| `/tmp/x`, `/var/tmp/x` | shell temp namespace | in shell path positions and recognized argv operands: the process temp directory (`TMPDIR`, else `%TEMP%`); `/var/tmp` → `<temp>/var/tmp`. A literal `/tmp/x` in native code, config or data is **not** translated — Windows resolves it to `<current drive>:\tmp`. |
 | `/home/me` | users dialect | real users directory (`C:/Users`) |
 | `/dev/null` | null device | Windows `NUL` |
 | `~` | home | `USERPROFILE` (kept consistent with `HOME`) |
@@ -41,9 +44,20 @@ Key facts for agents:
   the dispatch on every route). `D:rel\path` drive-relative spellings are
   not a dialect — use `D:/rel/path` or `/d/rel/path`.
 
-- `> /tmp/f` and `cat /tmp/f` agree: both hit the real Windows temp
+- `> /tmp/f` and `cat /tmp/f` agree: both hit the shell's process temp
   directory. The install tree ships **no** `tmp/` directory at all — there
-  is exactly one `/tmp` and it is per-user.
+  is exactly one shell `/tmp` and it follows the process temp environment
+  (`TMPDIR`, else `%TEMP%`). A `/tmp/f` string
+  inside native code, a config value or a DSH read/grep/glob/edit call is
+  data, not a shell path: Windows resolves it to `<current drive>:\tmp`.
+  Materialize the native path with `cygpath -w /tmp/f` (or `$TEMP`) before
+  crossing that boundary; in native code use `tempfile.gettempdir()` (Python)
+  or `os.tmpdir()` (Node), which follow the Windows temp environment.
+- Under DSH `workspace-write`, the sandbox runner rewrites `TMP`/`TEMP` and
+  niu's `TMPDIR` to a private `<ambient temp>\dsh-*` directory for the
+  session; shell `/tmp` follows that private directory, not the ambient
+  user temp. Native code strings still follow the `<current drive>:\tmp`
+  rule above.
 - `printf '%s\n' /tmp/x` prints `/tmp/x` verbatim (GNU bash behavior):
   literal data arguments are never rewritten.
 - What a native child process receives for a classified path spelling is

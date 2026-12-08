@@ -184,4 +184,10 @@ await check('bash state does not persist between calls', async () => {
   assert.match(result.stdout.text, /unset/)
 })
 
+await check('/tmp is shell-only and cygpath -w yields a native path', async () => {
+  const result = await run('cygpath -w /tmp').result()
+  assert.equal(result.exitCode, 0)
+  assert.match(result.stdout.text.trim(), /^[A-Za-z]:\\/)
+})
+
 console.log(`smoke: ${passed} checks passed${process.exitCode ? ' (with failures)' : ''}`)
