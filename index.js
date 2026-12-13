@@ -17,7 +17,7 @@ import z from '@deepseek-ai/schemastery'
 import { isSupportedPlatform, resolveNiu } from './lib/niu.js'
 import { buildNiubashTool, buildUnavailableTool } from './lib/tool.js'
 import { sandboxHelpers, sandboxSupport, missingSandboxHelpers } from './lib/sandbox.js'
-import { PROMPT_SECTION, UNAVAILABLE_SECTION } from './lib/prompt.js'
+import { PROMPT_SECTION, UNAVAILABLE_SECTION, SECTION_RETIREMENT } from './lib/prompt.js'
 import { registerNiubashSkill } from './lib/skill.js'
 
 /**
@@ -70,13 +70,21 @@ export function apply(ctx, config = {}) {
   const resolution = resolveNiu({ configuredPath: config.niuPath })
 
   // The shell-selection contract lives in the prompt, not in another tool's
-  // description. Order 1015 places it right after the first-party pwsh
-  // guidance (1010). interpolate:false keeps any literal braces in paths safe.
+  // description. The named order places it right after the first-party pwsh
+  // guidance (TOOL_PWSH = 1010), without hard-coding today's number.
+  // interpolate:false keeps any literal braces in paths safe; retirement tells
+  // sessions that already admitted the section when the plugin is removed.
   const sectionText = resolution.found
     ? (config.preferPrompt === false ? '' : PROMPT_SECTION)
     : UNAVAILABLE_SECTION
   if (sectionText !== '') {
-    ctx.systemPrompt.section({ name: 'tool:niubash', order: 1015, text: sectionText, interpolate: false })
+    ctx.systemPrompt.section({
+      name: 'tool:niubash',
+      order: ctx.systemPrompt.getSectionOrder('TOOL_PWSH') + 5,
+      text: sectionText,
+      interpolate: false,
+      retirement: SECTION_RETIREMENT,
+    })
   }
 
   // Registration follows two optional service sets (jobs; sandbox +

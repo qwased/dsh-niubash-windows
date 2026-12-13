@@ -21,6 +21,7 @@ deliberately owned by this skill, so do not re-derive it from the description.
 
 | Topic | Contract |
 |---|---|
+| Version baseline | Niubash 1.5.7+ (rubash `e0903aa4343c`, WinuxCmd 1.2.8). 1.5.7 is the minimum because earlier 1.5.x could expand an empty `rm`/`cp`/`chmod` operand to the current directory |
 | Shell identity | native Windows bash-compatible shell (`niu -c`); no WSL, no MSYS, no Cygwin, and no PTY |
 | Toolbelt resolution | `git` → `niugit`, `rg` → bundled ripgrep, `ls`/`find`/`grep`/`awk`/`sed` → WinuxCmd, `tar` → Windows `bsdtar`; call the full executable path when the stock Windows tool is required |
 | Path inputs | `C:/...` always works; `/d/...` and bare `D:` reach drive roots; `~` is `USERPROFILE` |
@@ -202,6 +203,14 @@ concluding anything:
 
 ## Known upstream defects
 
+- Niubash 1.5.6 and earlier resolved an empty operand in the Windows emulation
+  funnel to the current directory: `rm -rf ""` could empty the working
+  directory, and empty operands reached `cp`, `chmod` and `mkfifo` through the
+  same funnel (niubash#1243, rubash#4551). Fixed in Niubash 1.5.7 / rubash
+  `e0903aa4343c`. Check `"$NIU_SHELL" --version` and require 1.5.7+. On an
+  older engine, never pass a computed or possibly empty operand: guard the
+  value first (`[ -n "$target" ] || exit 2`) and never make `rm -rf` the first
+  delete of a computed path.
 - Niubash 1.5.0 (rubash before `0ef814fb`) corrupted a pipeline member's argv: in
   a double-quoted word that mixes a live command substitution with an
   apostrophe, the child received U+0017 instead of `'`. Fixed upstream
@@ -245,7 +254,7 @@ For file inspection prefer DSH's read/grep/glob tools over shell `cat`/`find`.
 | Symptom | Live check | Deep reference |
 |---|---|---|
 | command missing, old, or a surprising build | `command -v <tool>; type -a <tool>` | `references/quickref.md` |
-| `command -v sed` prints a bare `sed` instead of a path | `type -a sed` — on older builds this was the shell's WinuxCmd emulation, not a resolution failure; on 1.5.4 / WinuxCmd 1.2.4 it already prints the full path | `references/quickref.md` |
+| `command -v sed` prints a bare `sed` instead of a path | `type -a sed` — on older builds this was the shell's WinuxCmd emulation, not a resolution failure; since 1.5.4 / WinuxCmd 1.2.4 it prints the full path (verified again on 1.5.7 / WinuxCmd 1.2.8) | `references/quickref.md` |
 | install or links look broken | `"$NIU_SHELL" doctor; wpm links list` | `references/wpm.md` |
 | prompt or alias missing | `echo "$PS1"; type -a <alias>` | `references/prompt-plugins.md` |
 | plugin manifest / generated loader | `ls ~/.niubash/generated; niu plugin --help` | `references/prompt-plugins.md` |

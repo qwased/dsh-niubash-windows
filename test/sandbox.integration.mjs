@@ -520,20 +520,27 @@ await check('T5c', 'tool: an escalation without an approval service is UNAVAILAB
   assert.equal(existsSync(marker), false)
 })
 
-await check('T6', 'tool: danger-full-access asking for workspace-write is INVALID', async () => {
-  const tool = makeTool(fakeCtx({ mode: 'danger-full-access' }))
-  await assert.rejects(
-    tool.execute(
-      {
-        description: 'echo',
-        command: 'echo x',
-        sandbox_permissions: 'workspace-write',
-        justification: 'narrowing is not an escalation',
-      },
-      exec,
-    ),
-    (error) => error.code === 'SANDBOX_ESCALATION_INVALID_ARGUMENT',
+await check('T6', 'tool: a narrower sandbox request is a no-op that never asks for approval', async () => {
+  let approvals = 0
+  const tool = makeTool(
+    fakeCtx({
+      mode: 'danger-full-access',
+      approval: { request: async () => (approvals += 1, 'allowed-once') },
+    }),
   )
+  const result = await tool.execute(
+    {
+      description: 'echo',
+      command: 'echo x',
+      sandbox_permissions: 'workspace-write',
+      justification: 'narrowing is not an escalation',
+    },
+    exec,
+  )
+  assert.equal(result.kind, 'foreground')
+  assert.equal(result.exitCode, 0)
+  assert.deepEqual(result.sandbox, { mode: 'danger-full-access', denied: false })
+  assert.equal(approvals, 0)
 })
 
 await check('T7', 'tool: a missing runner maps to SANDBOX_UNAVAILABLE', async () => {
@@ -781,7 +788,7 @@ function makeRegistrationHost() {
       }
     },
   })
-  ctx.provide('systemPrompt', { section() {} })
+  ctx.provide('systemPrompt', { section() {}, getSectionOrder: () => 1010 })
   ctx.provide('workingDirectory', { ensure: async () => process.cwd() })
   const fiber = ctx.plugin(
     { name: `niubash-reg-${++registrationHosts}`, apply: index.apply, inject: index.inject },

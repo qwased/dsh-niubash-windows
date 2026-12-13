@@ -42,9 +42,15 @@ for PowerShell-specific work.
 
 | Component | Version |
 |---|---|
-| DeepSeek Harness | 0.1.0-rc.2 … <0.3.0 (verified on 0.2.2-rc.5, desktop profile) |
-| Niubash | 1.5.4 or later (`niu.exe`, MIT, <https://unixwin.dev>); baseline tested on 1.5.4 (rubash `fc036484868d`, WinuxCmd 1.2.4) |
+| DeepSeek Harness | 0.3.0-rc.1 or later in the 0.3 line (verified on 0.3.0-rc.1, desktop profile) |
+| Niubash | 1.5.7 or later (`niu.exe`, MIT, <https://unixwin.dev>); baseline tested on 1.5.7 (rubash `e0903aa4343c`, WinuxCmd 1.2.8) |
 | OS | Windows (verified on Windows 11; other builds untested) |
+
+Niubash 1.5.7 is the minimum, not just the tested version: before it, an empty
+operand in the Windows emulation funnel resolved to the current directory, so
+`rm -rf ""` could empty the working directory (niubash#1243, rubash#4551;
+`cp`/`chmod`/`mkfifo` shared the funnel). Check the installed engine with
+`niu --version`, which prints both the host version and the rubash revision.
 
 ## Install
 
@@ -61,7 +67,7 @@ dsh plugin --profile <profile> add dsh-niubash-windows
 or **Plugins → Add plugin** with `dsh-niubash-windows` as the install spec.
 Each route activates the bundle in that profile, inserting one row
 (`id: niubash`); no profile file is edited by hand. Pin a version with
-`dsh-niubash-windows@0.2.1` when a later release should not be picked up.
+`dsh-niubash-windows@0.4.0` when a later release should not be picked up.
 
 From a local checkout (development), install the directory instead:
 
@@ -171,6 +177,15 @@ bundled copy; set `registerSkill: false` to opt out entirely.
 ```bash
 npm test           # unit tests: resolution, capture, render, helpers (no Niubash needed)
 npm run test:smoke # end-to-end against the real niu.exe (skips when absent)
+```
+
+The real-sandbox integration lane runs the tool layer against a live DSH
+installation and a real `niu.exe`:
+
+```powershell
+$env:DSH_SANDBOX_IT = '1'
+$env:DSH_INSTALL_PATH = '<dsh installation directory>'
+node test/sandbox.integration.mjs
 ```
 
 Layout:

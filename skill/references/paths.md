@@ -1,7 +1,8 @@
 # Path contract
 
-> Local DSH amendment (2026-12-09): the `/tmp` rows and bullets below distinguish
-> shell path translation from native code/data. The rest follows the upstream snapshot.
+> Local DSH amendment (2026-12-13): the `/tmp` rows and bullets below distinguish
+> shell path translation from native code/data, and note the DSH workspace-write
+> temp redirect. The rest follows the Niubash 1.5.7 skill bundle snapshot.
 
 Niubash's path model in one sentence: **the Windows-native path is the
 first-class internal representation; POSIX- and WSL-style spellings are
@@ -47,12 +48,12 @@ Key facts for agents:
 - `> /tmp/f` and `cat /tmp/f` agree: both hit the shell's process temp
   directory. The install tree ships **no** `tmp/` directory at all — there
   is exactly one shell `/tmp` and it follows the process temp environment
-  (`TMPDIR`, else `%TEMP%`). A `/tmp/f` string
-  inside native code, a config value or a DSH read/grep/glob/edit call is
-  data, not a shell path: Windows resolves it to `<current drive>:\tmp`.
-  Materialize the native path with `cygpath -w /tmp/f` (or `$TEMP`) before
-  crossing that boundary; in native code use `tempfile.gettempdir()` (Python)
-  or `os.tmpdir()` (Node), which follow the Windows temp environment.
+  (`TMPDIR`, else `%TEMP%`). A `/tmp/f` string inside native code, a config
+  value or a DSH read/grep/glob/edit call is data, not a shell path: Windows
+  resolves it to `<current drive>:\tmp`. Materialize the native path with
+  `cygpath -w /tmp/f` (or `$TEMP`) before crossing that boundary; in native
+  code use `tempfile.gettempdir()` (Python) or `os.tmpdir()` (Node), which
+  follow the Windows temp environment.
 - Under DSH `workspace-write`, the sandbox runner rewrites `TMP`/`TEMP` and
   niu's `TMPDIR` to a private `<ambient temp>\dsh-*` directory for the
   session; shell `/tmp` follows that private directory, not the ambient

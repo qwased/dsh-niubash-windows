@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.4.0
+
+- DeepSeek Harness 0.3.0 support: `engines.dsh` is now `^0.3.0-rc.1` (the old
+  `<0.3.0-0` upper bound made DSH skip the bundle at startup), `engines.node`
+  follows DSH's `^24.22.3 || >=26.13.1`, and the optional peer ranges move to
+  `@deepseek-ai/cordis ~4.2.0`, `@deepseek-ai/schemastery ~3.20.0`, and
+  `@deepseek-ai/dsh-tools` / `dsh-shell` / `dsh-sandbox` `^0.3.0-rc.1`.
+- Follow the 0.3 system-prompt API: resolve the placement with
+  `ctx.systemPrompt.getSectionOrder('TOOL_PWSH') + 5` instead of hard-coding
+  1015, and give `tool:niubash` a retirement notice for sessions that already
+  admitted it.
+- Adapt to the 0.3 `dsh-sandbox` escalation contract: asking for the effective
+  mode or a narrower one is a no-op that runs under the current mode and never
+  asks for approval (0.2.x threw `SANDBOX_ESCALATION_INVALID_ARGUMENT`). The
+  tool delegates to `approveEscalation`; the real-sandbox integration test T6
+  now asserts the no-op and that no approval is requested.
+- Raise the documented Niubash baseline to 1.5.7 (rubash `e0903aa4343c`,
+  WinuxCmd 1.2.8), verified against the v1.5.7 source tag. The 1.5.5-1.5.7
+  releases are interactive crash/editor fixes, an engine correctness wave and
+  startup-performance work; the agent-facing safety change is 1.5.7's
+  empty-operand fix — before it, `rm -rf ""` could empty the working directory
+  and `cp`/`chmod`/`mkfifo` shared the funnel (niubash#1243, rubash#4551).
+  Niubash 1.5.7 is therefore the minimum, not just the tested version.
+- Refresh `skill/references/paths.md` to the Niubash 1.5.7 skill bundle and
+  update the `ATTRIBUTION.md` hashes, snapshot date, and tag provenance.
+- No plugin-side command execution, sandbox classification, result-schema or
+  job semantics change: the escalation difference is owned by the 0.3 host
+  helper and the integration test now matches it; the other edits are version
+  declarations, the section placement, docs and the bundled skill.
+
 ## 0.3.3
 
 - Remove the `mkdir -p` drive-absolute prohibition from the tool description:

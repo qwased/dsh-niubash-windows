@@ -1,6 +1,6 @@
 {
   "name": "dsh-niubash-windows",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "Niubash (native Windows bash) as a DSH tool, coexisting with pwsh and preferred by prompt guidance; ships a bundled troubleshooting skill registered with the skill registry.",
   "license": "MIT",
   "author": "dsh-niubash-windows contributors",
@@ -47,15 +47,15 @@
     "url": "https://github.com/qwased/dsh-niubash-windows/issues"
   },
   "engines": {
-    "node": ">=22",
-    "dsh": ">=0.1.0-rc.2 <0.3.0-0"
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": "^0.3.0-rc.1"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
-    "@deepseek-ai/dsh-sandbox": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-tools": ">=0.1.0-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-shell": ">=0.1.0-rc.2 <0.3.0-0",
-    "@deepseek-ai/schemastery": "^3.18.4"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-sandbox": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-shell": "^0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "~3.20.0"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/cordis": {

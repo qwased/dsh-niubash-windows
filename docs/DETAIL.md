@@ -49,6 +49,9 @@ override: `DSH_NIUBASH_PATH` (absolute path to `niu.exe`).
 - No PTY: interactive fullscreen programs are unsupported. No rc/plugin
   loading (`niu -c`); a single command is capped at 32000 characters, with the
   sandbox runner prefix sharing the same Windows ~32K command-line budget.
+- Niubash 1.5.7 or later is required: earlier 1.5.x releases could expand an
+  empty `rm`/`cp`/`chmod` operand to the current directory (`rm -rf ""` could
+  empty the working directory; niubash#1243, rubash#4551).
 - Inside the shell, `git`/`rg` and the Unix toolbelt are Niubash's bundled
   builds; use full executable paths for stock Windows tools.
 - `/tmp` is shell-only: native code and DSH file tools resolve `/tmp/...` to
@@ -57,5 +60,5 @@ override: `DSH_NIUBASH_PATH` (absolute path to `niu.exe`).
 - The by-name `mkdir` builtin does not split `\` for `-p` parent creation;
   use `mkdir -p 'D:/a/b/c'`, `install -d`, or the explicit `mkdir.exe`.
 
-Verified against Niubash 1.5.4 (rubash `fc036484868d`, WinuxCmd 1.2.4) on DSH
-0.2.2-rc.5.
+Verified against Niubash 1.5.7 (rubash `e0903aa4343c`, WinuxCmd 1.2.8) on DSH
+0.3.0-rc.1.
