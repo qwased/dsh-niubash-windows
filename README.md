@@ -207,7 +207,7 @@ docs/DETAIL.md    plugin detail page
 
 ## License & attribution
 
-MIT — see [LICENSE](LICENSE). Ported from
+MITNC-1.0 — see [LICENSE](LICENSE). Ported from
 [pi-niubash-windows](https://github.com/qwased/pi-niubash-windows) (MIT,
 Copyright (c) 2026 qwased); the execution/job/marker contracts follow
 DeepSeek Harness's `dsh-tool-pwsh` (MIT). The bundled skill adapts the

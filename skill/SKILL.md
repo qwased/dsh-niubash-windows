@@ -1,7 +1,7 @@
 ---
 name: niubash
 description: Troubleshooting and deep contract for the Niubash shell behind DSH's niubash tool on Windows. Load when paths look wrong (pwd prints /c/... while a native child receives C:\..., or /tmp works in the shell but not in native code or DSH file tools), a command is missing or resolves to a surprising build, a niu prompt/alias/plugin does not load, wpm install or link repair is needed, the niu debugger/DAP/base64 handoff is involved, a PTC run_code call fails on argument serialization, or documented engine behaviour differs from bash. Also load for sandbox denial / escalation error codes / write permission failures / SetNamedSecurityInfoW Win32 5, and for the exact toolbelt, path, force-kill and evidence rules this tool intentionally keeps out of its description. Do not load for ordinary command execution — the tool description owns calling conventions, truncation, exit codes, timeouts and the shell choice. 中文触发：路径不对（含 /tmp 与原生代码或文件工具不一致）/ 命令找不到或版本奇怪 / wpm 安装或链接修复 / niu 调试器 / 引擎行为与 bash 不一致 / PTC 参数序列化报错 / 沙盒拒绝 / 升级报错 / 写权限失败.
-license: MIT
+license: LicenseRef-MITNC-1.0
 metadata:
   upstream: https://unixwin.dev
   adapted-from: pi-niubash-windows skill (MIT, Copyright (c) 2026 qwased)

@@ -2,7 +2,7 @@
   "name": "dsh-niubash-windows",
   "version": "0.4.0",
   "description": "Niubash (native Windows bash) as a DSH tool, coexisting with pwsh and preferred by prompt guidance; ships a bundled troubleshooting skill registered with the skill registry.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "dsh-niubash-windows contributors",
   "type": "module",
   "exports": {
