@@ -220,6 +220,12 @@ test('prompt invariants: names and preference contract', () => {
   assert.doesNotMatch(PROMPT_SECTION, /powershell tool/)
 })
 
+test('prompt: Git Bash cmd //c is documented as a silent no-op', () => {
+  assert.match(PROMPT_SECTION, /cmd \/c/)
+  assert.match(PROMPT_SECTION, /cmd \/\/c/)
+  assert.match(PROMPT_SECTION, /exits 0/)
+})
+
 test('prompt: the streamlined description keeps every ordinary calling contract', () => {
   assert.match(DESCRIPTION, /fresh process/)
   assert.match(DESCRIPTION, /workdir/)
@@ -249,6 +255,7 @@ test('prompt: deep toolchain details live in the bundled skill, not the prompt',
   assert.match(content, /native children receive/)
   assert.match(content, /cygpath -w/)
   assert.match(content, /<current drive>:\\tmp/)
+  assert.match(content, /cmd \/\/c/)
 })
 
 test('unavailable texts never advertise the preference', () => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Document Git Bash's `cmd //c` trap in the system-prompt section and bundled skill: `//c` reaches cmd.exe verbatim, so cmd opens an interactive session, prints its banner and exits 0 without running the command. Use `cmd /c` instead (niubash#993 §2).
+
 ## 0.4.0
 
 - DeepSeek Harness 0.3.0 support: `engines.dsh` is now `^0.3.0-rc.1` (the old

@@ -45,6 +45,11 @@ the read, grep, glob and edit tools.
   shell. `cmd /c` and `wsl` are fine only when the task needs their own native
   semantics (batch built-ins, a Linux distribution), not as a workaround for
   bash behaviour.
+- Git Bash's `cmd //c` spelling is MSYS-only and does not work here: `//c` reaches
+  cmd.exe verbatim, so cmd opens an interactive session (banner + prompt), exits 0,
+  and never runs the command. Use `cmd /c` instead — in niu the single slash is not
+  rewritten (niubash#993 §2). With piped stdin cmd may consume it as interactive
+  input; with the tool's closed stdin it is a deterministic no-op.
 - `--ec` / `--encoded-command` fixes quoting for hosts that cannot pass argv
   safely; this tool passes argv verbatim and does not need it, and it never
   lifts the ~32K command-line limit.
