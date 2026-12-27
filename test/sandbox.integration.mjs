@@ -358,11 +358,13 @@ const makeTool = (ctx) =>
 
 function makeJobRegistry() {
   const records = new Map()
+  const specs = []
   let count = 0
   return {
     start(spec) {
       const id = `it-job-${++count}`
-      records.set(id, { handle: spec.run() })
+      specs.push({ id, spec })
+      records.set(id, { handle: spec.run(), attached: spec.attached === true })
       return id
     },
     async wait(id) {
@@ -375,8 +377,14 @@ function makeJobRegistry() {
     remove(id) {
       records.delete(id)
     },
+    detach(id) {
+      const record = records.get(id)
+      if (record !== undefined) record.attached = false
+    },
     kill() {},
     outcome: async (id) => records.get(id).handle.done,
+    specs,
+    attachedOf: (id) => records.get(id)?.attached,
   }
 }
 
@@ -587,6 +595,7 @@ await check('T8', 'tool: foreground-as-job keeps the facts', async () => {
   assert.equal(result.kind, 'foreground')
   assert.equal(result.exitCode, 0)
   assert.deepEqual(result.sandbox, { mode: 'workspace-write', enforcement: 'partial', denied: false })
+  assert.equal(jobs.specs[0].spec.attached, true, 'the foreground job stays out of the visible roster')
 })
 
 await check('T9', 'tool: a background denial lands in the job detail', async () => {
@@ -597,6 +606,7 @@ await check('T9', 'tool: a background denial lands in the job detail', async () 
     exec,
   )
   assert.equal(started.kind, 'background')
+  assert.equal(jobs.specs[0].spec.attached, undefined, 'a background job is visible from the start')
   const outcome = await jobs.outcome(started.jobId)
   assert.equal(outcome.status, 'completed')
   assert.match(outcome.detail, /exit code: \d+; .*file access denied under workspace-write mode/)
@@ -643,6 +653,7 @@ await check('T11', 'tool: a foreground timeout promotes the command to a backgro
   assert.equal(result.cwd, ws)
   assert.equal(typeof result.output, 'string')
   assert.equal(result.output, 'promote\n', 'the promoted result carries the output read so far')
+  assert.equal(jobs.attachedOf(result.jobId), false, 'promotion detaches the job into the background roster')
   // Drain the still-registered record so its process settles before cleanup.
   await jobs.outcome(result.jobId)
 })

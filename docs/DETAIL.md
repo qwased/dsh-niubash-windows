@@ -61,4 +61,4 @@ override: `DSH_NIUBASH_PATH` (absolute path to `niu.exe`).
   use `mkdir -p 'D:/a/b/c'`, `install -d`, or the explicit `mkdir.exe`.
 
 Verified against Niubash 1.5.7 (rubash `e0903aa4343c`, WinuxCmd 1.2.8) on DSH
-0.3.0-rc.1.
+0.4.0-rc.1.

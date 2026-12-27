@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0
+
+- DeepSeek Harness 0.4.0 support: `engines.dsh` is now `^0.4.0-rc.1`, and the
+  optional peer ranges move to `@deepseek-ai/cordis ~4.3.0`,
+  `@deepseek-ai/schemastery ~3.21.0`, and `@deepseek-ai/dsh-tools` /
+  `dsh-shell` / `dsh-sandbox` `^0.4.0-rc.1`.
+- Follow the 0.4 job-registry contract: a foreground call registers its job with
+  `attached: true`, so it stays out of `job_list` until it settles or is
+  promoted; a timeout or abort that leaves the command running calls `detach()`
+  before the promoted result is returned, matching the first-party pwsh tool.
+- Job registrations now pass the call `description` as the job description when
+  the registry exposes it as the UI heading.
+- No command execution, sandbox classification, result-schema or skill semantics
+  change.
+
 ## 0.4.1
 
 - Document Git Bash's `cmd //c` trap in the system-prompt section and bundled skill: `//c` reaches cmd.exe verbatim, so cmd opens an interactive session, prints its banner and exits 0 without running the command. Use `cmd /c` instead (niubash#993 §2).

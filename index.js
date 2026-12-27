@@ -22,7 +22,7 @@ import { registerNiubashSkill } from './lib/skill.js'
 
 /**
  * Runtime mirror of cordis `FiberState`. `FiberState` is an
- * `export const enum`: TypeScript erases it, so @deepseek-ai/cordis 4.1.0 has
+ * `export const enum`: TypeScript erases it, so @deepseek-ai/cordis 4.x has
  * no runtime export and a named import throws. First-party code reads the same
  * literals (dsh-host-plugin-inventory mirrors the numeric table; compiled
  * outputs compare `fiber.state === 2`).

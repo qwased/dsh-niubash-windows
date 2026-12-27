@@ -42,7 +42,7 @@ for PowerShell-specific work.
 
 | Component | Version |
 |---|---|
-| DeepSeek Harness | 0.3.0-rc.1 or later in the 0.3 line (verified on 0.3.0-rc.1, desktop profile) |
+| DeepSeek Harness | 0.4.0-rc.1 or later in the 0.4 line (verified on 0.4.0-rc.1, desktop profile) |
 | Niubash | 1.5.7 or later (`niu.exe`, MIT, <https://unixwin.dev>); baseline tested on 1.5.7 (rubash `e0903aa4343c`, WinuxCmd 1.2.8) |
 | OS | Windows (verified on Windows 11; other builds untested) |
 
@@ -67,7 +67,7 @@ dsh plugin --profile <profile> add dsh-niubash-windows
 or **Plugins → Add plugin** with `dsh-niubash-windows` as the install spec.
 Each route activates the bundle in that profile, inserting one row
 (`id: niubash`); no profile file is edited by hand. Pin a version with
-`dsh-niubash-windows@0.4.0` when a later release should not be picked up.
+`dsh-niubash-windows@0.5.0` when a later release should not be picked up.
 
 From a local checkout (development), install the directory instead:
 
